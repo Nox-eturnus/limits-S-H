@@ -355,12 +355,14 @@ def fig4():
     b.set(xlim=lim, ylim=lim, xlabel="exact infidelity", ylabel="infidelity from the rule", title="(b)")
     b.legend(loc="lower right")
 
-    for arch in ("NSW", "TG", "TGD", "BOOTT", "TSW", "TSWO"):
+    shown = ("NSW", "TG", "TGD", "BOOTT", "TSW", "TSWO")
+    for arch in shown:
         n, col, mk = ARCH[arch]
         rows = [r for r in grid if r["config"]["arch"] == arch and np.isfinite(R.power(r)) and R.power(r) > 0]
         c.scatter([r["area"]["total"] for r in rows], [R.power(r) for r in rows], s=14, color=col, marker=mk,
                   alpha=0.55, lw=0, label=n)
-    pts = [r for r in grid if np.isfinite(R.power(r)) and R.power(r) > 0]
+    # front over the 426 plotted designs only: the ideal-drive and ideal-buffer models stay out of it
+    pts = [r for r in grid if r["config"]["arch"] in shown and np.isfinite(R.power(r)) and R.power(r) > 0]
     front = R.pareto(pts, lambda r: r["area"]["total"], R.power, True)
     c.step([r["area"]["total"] for r in front], [R.power(r) for r in front], color=INK, where="post", lw=1.4,
            label="Pareto front")
